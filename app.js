@@ -16,6 +16,9 @@ const hariIni = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Makassa
 const tglIndo = s => /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(s + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : s;
 const jumlah = a => a.reduce((x, t) => x + t.total, 0);
 const unik = a => [...new Set(a)];
+const bisaInput = () => !!S.user && (S.user.peran === 'PENGINPUT' || S.user.peran === 'ADMIN');
+const bisaPPK = () => !!S.user && (S.user.peran === 'PPK' || S.user.peran === 'ADMIN');
+const NAMA_PERAN = { PENGINPUT: 'Penginput', PPK: 'PPK', ADMIN: 'Admin (Penginput & PPK)' };
 const urlAman = u => /^https:\/\/(drive|docs)\.google\.com\//.test(u) ? u : '';
 
 function toast(pesan, gagal) {
@@ -96,8 +99,8 @@ async function masuk() {
     $('#layarLogin').hidden = true;
     $('#aplikasi').hidden = false;
     $('#detail').style.display = '';
-    $('#infoUser').textContent = d.user.nama + ' · ' + (d.user.peran === 'PPK' ? 'PPK' : 'Penginput');
-    $('#navScan').hidden = d.user.peran !== 'PENGINPUT';
+    $('#infoUser').textContent = d.user.nama + ' · ' + (NAMA_PERAN[d.user.peran] || d.user.peran);
+    $('#navScan').hidden = !bisaInput();
     tandaiSinkron();
     // Setelah login ulang, form yang sedang diisi tidak digambar ulang.
     if (lanjut && S.tab === 'scan') perbaruiLencana(); else gambar();
@@ -232,7 +235,7 @@ function formBaru() {
     v: { tanggal: hariIni(), noRef: '', toko: '', item: '', total: '', volume: '1', satuan: 'paket', jenisPajak: 'Tidak Ada', pajak: '0', akun: '', rincian: '', mak: '', bidang: '', ketBayar: '' } };
 }
 function layarScan() {
-  if (S.user.peran !== 'PENGINPUT') { $('#layar').innerHTML = '<p class="kosong">Scan hanya untuk penginput.</p>'; return; }
+  if (!bisaInput()) { $('#layar').innerHTML = '<p class="kosong">Scan hanya untuk penginput.</p>'; return; }
   if (!S.form) S.form = formBaru();
   const f = S.form;
   const gbr = f.foto ? `<img class="pratinjau" src="${f.foto.url}" alt="Pratinjau invoice">` : '';
@@ -383,13 +386,13 @@ function bukaDetail(id) {
     ['Bidang', t.bidang], ['Keterangan Pembayaran', t.ketBayar], ['Diinput oleh', [t.penginput, t.waktuInput].filter(Boolean).join(' · ')],
     ['Diverifikasi oleh', [t.verifikator, t.waktuVerif].filter(Boolean).join(' · ')], ['Catatan PPK', t.catatan]];
   let aksi = '';
-  if (S.user.peran === 'PPK') {
+  if (bisaPPK()) {
     aksi = `<label>Catatan PPK (wajib untuk Perlu Klarifikasi)<textarea id="catatanPPK" rows="3">${esc(t.catatan)}</textarea></label>
       ${t.status !== 'SETUJU' ? '<button type="button" class="tombol hijau" data-putus="SETUJU">✓ Setujui (Dapat Diklaim)</button>' : ''}
       <button type="button" class="tombol oranye" data-putus="KLARIFIKASI">${t.status === 'SETUJU' ? 'Batalkan Persetujuan → Perlu Klarifikasi' : '? Perlu Klarifikasi'}</button>`;
-  } else if (t.status !== 'SETUJU') {
-    aksi = '<button type="button" class="tombol primer" data-aksi="koreksi">Koreksi Data</button>';
-  } else aksi = '<p class="info">🔒 Sudah disetujui PPK dan terkunci.</p>';
+  }
+  if (bisaInput() && t.status !== 'SETUJU') aksi += '<button type="button" class="tombol primer" data-aksi="koreksi">Koreksi Data</button>';
+  else if (!bisaPPK() && t.status === 'SETUJU') aksi = '<p class="info">🔒 Sudah disetujui PPK dan terkunci.</p>';
   $('#detail').innerHTML = `<div class="isi-detail">
     <button type="button" class="tombol garis" data-aksi="tutup">← Kembali</button>
     <p id="basi" class="info" hidden>Data ini baru saja berubah. <button type="button" data-aksi="muatDetail"><u>Muat versi terbaru</u></button></p>

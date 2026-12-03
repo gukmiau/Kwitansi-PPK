@@ -1,6 +1,6 @@
 // sw.js - hanya menyimpan kerangka tampilan. Data transaksi & foto TIDAK disimpan di cache.
 // Naikkan nomor VERSI setiap kali mengubah file tampilan.
-const VERSI = 'kuitansi-v1';
+const VERSI = 'kuitansi-v2';
 const BERKAS = ['./', 'index.html', 'styles.css', 'config.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
