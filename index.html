@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pengawasan Kuitansi PPK</title>
+  <meta name="theme-color" content="#4338ca">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Kuitansi PPK">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section id="layarLogin" class="login">
+    <div class="kaca kartu-login">
+      <img src="icon-192.png" alt="" width="72" height="72">
+      <h1>Pengawasan Kuitansi PPK</h1>
+      <p>Masuk dengan akun Google yang sudah diberi akses.</p>
+      <div id="tombolGoogle"></div>
+      <p id="pesanLogin" class="galat" role="alert"></p>
+    </div>
+  </section>
+
+  <div id="aplikasi" hidden>
+    <header>
+      <div><strong id="judulLayar">Dashboard</strong><small id="infoUser"></small></div>
+      <div class="aksi-atas">
+        <button id="btnSegar" type="button" aria-label="Muat ulang data">↻</button>
+        <button id="btnKeluar" type="button">Keluar</button>
+      </div>
+    </header>
+    <p id="sinkron" class="sinkron"></p>
+    <main id="layar"></main>
+    <nav id="navBawah">
+      <button type="button" data-tab="dashboard"><span>▦</span>Dashboard</button>
+      <button type="button" data-tab="scan" id="navScan" class="utama"><span>＋</span>Scan Invoice</button>
+      <button type="button" data-tab="antrean"><span>☑</span>Antrean PPK<b id="lencana" hidden></b></button>
+      <button type="button" data-tab="riwayat"><span>☰</span>Riwayat</button>
+    </nav>
+  </div>
+
+  <div id="detail" class="lapis" hidden></div>
+  <div id="zoom" class="zoom" hidden><button type="button">✕ Tutup</button><div><img alt="Foto invoice diperbesar"></div></div>
+  <div id="memuat" class="memuat" hidden><div class="kaca"><i></i><p id="teksMemuat"></p></div></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer onload="siapLogin()"></script>
+</body>
+</html>
